@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+  <title>Biểu đồ tương tác 3 doanh nghiệp</title>
+  <style>
+    body {
+      font-family: "Segoe UI", sans-serif;
+      background: #f4f6f9;
+      padding: 20px;
+      text-align: center;
+    }
+    h2 {
+      margin-bottom: 20px;
+      color: #333;
+    }
+    #barChart {
+      margin: auto;
+      width: 900px;
+      height: 500px;
+    }
+    #showAllBtn {
+      margin-top: 10px;
+      padding: 6px 12px;
+      background: #888;
+      color: #fff;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    #showAllBtn:hover {
+      background: #666;
+    }
+  </style>
+</head>
+<body>
+  <h2>So sánh doanh thu 3 doanh nghiệp (triệu USD)</h2>
+  <div id="barChart"></div>
+  <div>
+    <button id="showAllBtn">Hiện tất cả</button>
+  </div>
+
+  <script>
+    var trace1 = {
+      x: ['2021','2022','2023'],
+      y: [120,150,180],
+      name: 'Doanh nghiệp A',
+      type: 'bar',
+      marker: {color:'#1f77b4'},
+      visible: true
+    };
+    var trace2 = {
+      x: ['2021','2022','2023'],
+      y: [90,130,160],
+      name: 'Doanh nghiệp B',
+      type: 'bar',
+      marker: {color:'#ff7f0e'},
+      visible: true
+    };
+    var trace3 = {
+      x: ['2021','2022','2023'],
+      y: [100,140,190],
+      name: 'Doanh nghiệp C',
+      type: 'bar',
+      marker: {color:'#2ca02c'},
+      visible: true
+    };
+
+    var data = [trace1, trace2, trace3];
+
+    var layout = {
+      barmode: 'group',
+      xaxis: { title: 'Năm' },
+      yaxis: { title: 'Doanh thu (triệu USD)' },
+      legend: { title: { text: 'Doanh nghiệp' } },
+      width: 900,
+      height: 500,
+      margin: { t: 50, r: 150, l: 70, b: 50 }
+    };
+
+    Plotly.newPlot('barChart', data, layout);
+
+    var myPlot = document.getElementById('barChart');
+    var currentFocus = null; // lưu trace đang focus
+
+    // Click vào legend
+    myPlot.on('plotly_legendclick', function(eventData) {
+      var seriesIndex = eventData.curveNumber;
+
+      if (currentFocus === seriesIndex) {
+        // Nếu click lại vào trace đang focus → hiện tất cả
+        Plotly.restyle(myPlot, 'visible', [true,true,true]);
+        currentFocus = null;
+      } else {
+        // Chỉ giữ trace vừa bấm, ẩn các trace khác
+        var updateVisible = ['legendonly', 'legendonly', 'legendonly'];
+        updateVisible[seriesIndex] = true;
+        Plotly.restyle(myPlot, 'visible', updateVisible);
+        currentFocus = seriesIndex;
+      }
+
+      return false; // chặn hành vi mặc định
+    });
+
+    // Nút hiện tất cả
+    document.getElementById('showAllBtn').addEventListener('click', function() {
+      Plotly.restyle(myPlot, 'visible', [true,true,true]);
+      currentFocus = null;
+    });
+  </script>
+</body>
+</html>
